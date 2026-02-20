@@ -44,10 +44,9 @@ RTC_DS1307 rtc; // Create RTC object (works for DS1307 and similar modules)
 
 void setup() {
   Serial.begin(9600);
-  // while (!Serial) {
-  //   ; // Wait for serial port to connect. Needed for native USB
-  // }
-  delay(2000); // Give time for serial monitor to connect
+  while (!Serial) {
+    ; // Wait for serial port to connect
+  }
   
   Serial.println("=== Component Testing ===");
   Serial.println();
@@ -75,7 +74,7 @@ void setup() {
     rtc.adjust(DateTime(F(__DATE__), F(__TIME__)));
     now = rtc.now(); // Read again after setting
   } else {
-    Serial.println("RTC is running!");
+    Serial.println("RTC is running with valid time!");
   }
   
   // Display current time
@@ -84,14 +83,19 @@ void setup() {
   Serial.print("  Date: ");
   Serial.print(now.year(), DEC);
   Serial.print('/');
+  if (now.month() < 10) Serial.print('0');
   Serial.print(now.month(), DEC);
   Serial.print('/');
+  if (now.day() < 10) Serial.print('0');
   Serial.println(now.day(), DEC);
   Serial.print("  Time: ");
+  if (now.hour() < 10) Serial.print('0');
   Serial.print(now.hour(), DEC);
   Serial.print(':');
+  if (now.minute() < 10) Serial.print('0');
   Serial.print(now.minute(), DEC);
   Serial.print(':');
+  if (now.second() < 10) Serial.print('0');
   Serial.println(now.second(), DEC);
   Serial.println();
   
@@ -110,17 +114,9 @@ void setup() {
   }
   Serial.println("SUCCESS!");
   
-  delay(100); // Small delay after SD card initialization
-  
   // Test writing to SD card with timestamp
   Serial.println();
   Serial.print("Creating test file with timestamp...");
-  
-  // First delete old file if it exists
-  if (SD.exists("test.txt")) {
-    SD.remove("test.txt");
-  }
-  
   File testFile = SD.open("test.txt", FILE_WRITE);
   
   if (testFile) {
@@ -132,34 +128,26 @@ void setup() {
     testFile.print("Timestamp: ");
     testFile.print(now.year(), DEC);
     testFile.print('/');
+    if (now.month() < 10) testFile.print('0');
     testFile.print(now.month(), DEC);
     testFile.print('/');
+    if (now.day() < 10) testFile.print('0');
     testFile.print(now.day(), DEC);
     testFile.print(" ");
+    if (now.hour() < 10) testFile.print('0');
     testFile.print(now.hour(), DEC);
     testFile.print(':');
+    if (now.minute() < 10) testFile.print('0');
     testFile.print(now.minute(), DEC);
     testFile.print(':');
+    if (now.second() < 10) testFile.print('0');
     testFile.println(now.second(), DEC);
     testFile.println("RTC: Working");
     testFile.println("SD Card: Working");
     testFile.close();
     Serial.println("SUCCESS!");
   } else {
-    Serial.println("FAILED!");
-    Serial.println("Possible issues:");
-    Serial.println("- SD card is write-protected (check physical switch)");
-    Serial.println("- SD card is full");
-    Serial.println("- SD card may need reformatting (use FAT32)");
-    Serial.println();
-    Serial.println("Trying to read root directory...");
-    File root = SD.open("/");
-    if (root) {
-      Serial.println("Can read SD card. Write protection issue likely.");
-      root.close();
-    } else {
-      Serial.println("Cannot read SD card at all.");
-    }
+    Serial.println("FAILED to create file!");
     while (1); // Stop here
   }
   
@@ -186,14 +174,14 @@ void setup() {
   Serial.println("RTC: Working");
   Serial.println("SD Card: Working");
   Serial.println();
-  Serial.println("Now showing live timestamps every second...");
+  Serial.println("Now showing live timestamps every 2 seconds...");
 }
 
 void loop() {
-  // Display live timestamp every second
+  // Display live timestamp every 2 seconds
   DateTime now = rtc.now();
   
-  Serial.print("Current Time: ");
+  Serial.print("Time: ");
   Serial.print(now.year(), DEC);
   Serial.print('/');
   if (now.month() < 10) Serial.print('0');
@@ -211,5 +199,5 @@ void loop() {
   if (now.second() < 10) Serial.print('0');
   Serial.println(now.second(), DEC);
   
-  delay(1000); // Update every second
+  delay(2000); // Update every 2 seconds
 }
